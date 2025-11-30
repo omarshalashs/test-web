@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تسجيل الدخول</title>
+    <style>
+        body {
+          background: url('images/om.jpg') center/cover no-repeat;
+       min-height: 100vh;
+       display: flex;
+       justify-content: center;
+       align-items: center;
+       padding: 20px;
+       font-family: "Tajawal", sans-serif;;
+        }
+        .login-box {
+            background: rgba(255,255,255,0.95);
+            padding: 40px 50px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+        .login-box h2 {
+            font-size: 30px;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+        label {
+            display: block;
+            font-size: 20px;
+            margin-bottom: 10px;
+            text-align: right;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+        button {
+            width: 100%;
+            background: #007bff;
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        #error {
+            color: red;
+            margin-top: 15px;
+            display: none;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <h2>تسجيل الدخول</h2>
+
+        <label>اسم المستخدم</label>
+        <input type="text" id="username" placeholder="ادخل اسم المستخدم">
+
+        <label>كلمة المرور</label>
+        <input type="password" id="password" placeholder="ادخل كلمة المرور">
+
+        <button onclick="login()">تسجيل الدخول</button>
+        <p id="error">بيانات الدخول غير صحيحة</p>
+    </div>
+
+    <script>
+        function login() {
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+
+            if(user === "admin" && pass === "Admin@123"){
+                window.location.href = "dashboard.html";
+            } else {
+                document.getElementById('error').style.display = "block";
+            }
+        }
+    </script>
+</body>
+</html>
+
+
+<!-- Dashboard Page (dashboard.html) -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>لوحة التحكم - النظام</title>
+  <style>
+    :root{--bg:#f4f6fb;--card:#fff;--accent:#0b5cff;--muted:#6b7280}
+    body{margin:0;font-family:Tahoma, Arial, sans-serif;background:var(--bg);color:#111}
+    .layout{display:flex;min-height:100vh}
+    .sidebar{width:260px;background:#0b2546;color:#fff;padding:18px;box-shadow:2px 0 12px rgba(2,6,23,0.08)}
+    .brand{font-size:20px;font-weight:700;margin-bottom:18px}
+    .nav{display:flex;flex-direction:column;gap:8px}
+    .nav a{color:#dbe9ff;text-decoration:none;padding:10px;border-radius:8px;display:block}
+    .nav a.active{background:rgba(255,255,255,0.06);color:#fff}
+    .content{flex:1;padding:22px}
+    .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}
+    .card{background:var(--card);padding:14px;border-radius:10px;box-shadow:0 6px 18px rgba(16,24,40,0.04)}
+    .card h3{margin:0 0 8px;font-size:14px;color:var(--muted)}
+    .card p{font-size:20px;margin:0;font-weight:700}
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:12px}
+    .panel{background:var(--card);padding:12px;border-radius:10px}
+    .small-link{font-size:13px;color:var(--accent);cursor:pointer}
+    .logout{background:#e74c3c;color:#fff;padding:8px;border-radius:8px;border:none;cursor:pointer}
+
+    @media(max-width:900px){.layout{flex-direction:column}.sidebar{width:100%;display:flex;overflow:auto}}
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">اسم المتجر</div>
+      <nav class="nav">
+        <a href="#" class="active" data-page="dashboard">الصفحة الرئيسية</a>
+        <a href="suppliers.html" data-page="suppliers">الموردون</a>
+        <a href="Purchases.html" data-page="purchases">المشتريات</a>
+        <a href="sales.html" data-page="sales">المبيعات</a>
+        <a href="offers.html" data-page="offers">العروض</a>
+        <a href="stock.html" data-page="stock">المخزن</a>
+        <a href="reports.html" data-page="reports">التقارير</a>
+        <a href="cashier.html" data-page="cashier">كشف الصندوق</a>
+        <a href="expenses.html" data-page="expenses">المصروفات</a>
+        <a href="setting.html" data-page="settings">الإعدادات</a>
+      </nav>
+     <button onclick="logout()">تسجيل الخروج</button>
+<script>
+function logout(){
+  localStorage.removeItem('loggedInUser'); // أو أي مفتاح مستخدم لتخزين تسجيل الدخول
+  window.location.href = 'login.html'; // إعادة التوجيه لصفحة تسجيل الدخول
+}
+</script>
+
+    </aside>
+
+    <main class="content">
+      <div class="header">
+        <div>
+          <h1 style="margin:0;font-size:22px">لوحة التحكم</h1>
+          <div style="color:var(--muted);font-size:13px">مرحبًا، المدير</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:13px;color:var(--muted)">حالة الاتصال: <span id="onlineStatus">--</span></div>
+        </div>
+      </div>
+
+      <div class="cards">
+        <div class="card"><h3>عدد الموردين</h3><p id="suppliersCount">0</p></div>
+        <div class="card"><h3>عدد المنتجات</h3><p id="productsCount">0</p></div>
+        <div class="card"><h3>فواتير اليوم</h3><p id="todayInvoices">0</p></div>
+        <div class="card"><h3>المبيعات الإجمالية</h3><p id="totalSales">0.00 ج.م</p></div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <div class="panel">
+            <h3 style="margin-top:0">آخر الفواتير</h3>
+            <div id="recentList">لا توجد فواتير حتى الآن.</div>
+          </div>
+
+          <div class="panel" style="margin-top:12px">
+            <h3 style="margin-top:0">تنبيهات المخزون</h3>
+            <div id="stockAlerts">لا توجد تنبيهات.</div>
+          </div>
+        </div>
+
+        <aside>
+          <div class="panel">
+    <h3 style="margin-top:0">عمليات سريعة</h3>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button onclick="location.href='sales.html'" class="btn">فتح POS</button>
+      <button onclick="location.href='purchases.html'" class="btn">فاتورة مشتريات</button>
+      <button onclick="location.href='suppliers.html'" class="btn">قائمة الموردون</button>
+      <button onclick="location.href='stock.html'" class="btn">كشف المخزن</button>
+    </div>
+</div>
+
+
+          <div class="panel" style="margin-top:12px">
+            <h3 style="margin-top:0">تصدير</h3>
+            <div style="display:flex;gap:8px;flex-direction:column">
+              <button onclick="window.location.href='export_csv.html'">تصدير CSV</button>
+              <button onclick="window.location.href='export_pdf.html'">تصدير PDF</button>
+
+            </div>
+          </div>
+        </aside>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    // تحقق من تسجيل الدخول محليًا
+    if (localStorage.getItem('loggedIn') !== 'true') {
+      // رجع للصفحة الرئيسية (Login)
+      window.location.href = 'index.html';
+    }
+
+    // حالة اتصال
+    function updateOnlineStatus(){ document.getElementById('onlineStatus').textContent = navigator.onLine ? 'متصل' : 'غير متصل' }
+    window.addEventListener('online', updateOnlineStatus); window.addEventListener('offline', updateOnlineStatus); updateOnlineStatus();
+
+    // جلب إحصائيات بسيطة من localStorage (أو من IndexedDB لاحقاً)
+    function getList(key){ try{ return JSON.parse(localStorage.getItem(key)||'[]') }catch(e){ return [] } }
+    function countSumSales(){ const sales = getList('sales_v1'); const total = sales.reduce((s,i)=>s + (parseFloat(i.total)||0),0); return total }
+
+    document.getElementById('suppliersCount').textContent = getList('suppliers_v1').length || 0;
+    document.getElementById('productsCount').textContent = getList('products_v1').length || 0;
+    document.getElementById('todayInvoices').textContent = getList('sales_v1').filter(s=> new Date(s.date).toDateString() === new Date().toDateString()).length || 0;
+    document.getElementById('totalSales').textContent = countSumSales().toFixed(2) + ' ج.م';
+
+    // آخر فواتير (عرض مبسط)
+    const recent = getList('sales_v1').slice(-6).reverse();
+    const recentList = document.getElementById('recentList');
+    if(recent.length===0) recentList.innerHTML = '<small class="muted">لا توجد فواتير حتى الآن</small>';
+    else recentList.innerHTML = recent.map(r=>`<div style="padding:6px;border-bottom:1px dashed #eee"><strong>#${r.id||''}</strong> - ${r.total} ج.م<br><small style="color:var(--muted)">${new Date(r.date).toLocaleString()}</small></div>`).join('');
+
+    // تنبيهات المخزون
+    function buildStockAlerts(){ const products = getList('products_v1'); const low = products.filter(p=> p.stock && p.stock<= (p.reorder_level||0) );
+      if(low.length===0) document.getElementById('stockAlerts').innerHTML='لا توجد تنبيهات';
+      else document.getElementById('stockAlerts').innerHTML = low.map(p=>`<div><strong>${p.name}</strong> — الكمية المتبقية: ${p.stock}</div>`).join('');
+    }
+    buildStockAlerts();
+
+    // navigation
+    function navigate(page){
+      // صفحات مؤقتة — سنبني كل صفحة لاحقاً
+      alert('سيتم فتح صفحة: '+page+' (قيد التنفيذ)');
+    }
+
+    // export
+    function exportCSV(){
+      const products = getList('products_v1');
+      if(products.length===0) return alert('لا توجد بيانات للتصدير');
+      const keys = Object.keys(products[0]);
+      const rows = [keys.join(',')].concat(products.map(p=> keys.map(k=> '"'+String(p[k]||'')+'"').join(','))).join('');
+      const blob = new Blob([rows],{type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'products.csv'; a.click(); URL.revokeObjectURL(url);
+    }
+    function exportPDF(){ window.print(); }
+
+<button onclick="logout()">تسجيل الخروج</button>
+
+
+    // تهيئة بيانات تجريبية إن لم تكن موجودة (يسمح لك بتجربة اللوحة فوراً)
+    if(!localStorage.getItem('initialized_demo')){
+      localStorage.setItem('products_v1', JSON.stringify([{id:'p_1',name:'عصير برتقال',stock:20,price:45,reorder_level:5},{id:'p_2',name:'مياه معدنية',stock:8,price:10,reorder_level:20}]));
+      localStorage.setItem('suppliers_v1', JSON.stringify([{id:'s_1',name:'شركة الإمداد'}]));
+      localStorage.setItem('sales_v1', JSON.stringify([]));
+      localStorage.setItem('initialized_demo','1');
+      // إعادة تحميل لجلب البيانات
+      setTimeout(()=>location.reload(),200);
+    }
+  </script>
+</body>
+</html>

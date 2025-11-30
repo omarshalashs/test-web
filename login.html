@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>تسجيل الدخول</title>
+<style>
+body {
+background: url('images/1.jpg') center/cover no-repeat;
+min-height: 100vh;
+display: flex;
+justify-content: center;
+align-items: center;
+padding: 20px;
+font-family: "Tajawal", sans-serif;
+}
+.login-box {
+background: rgba(255,255,255,0.95);
+padding: 40px 50px;
+border-radius: 20px;
+width: 100%;
+max-width: 420px;
+box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+text-align: center;
+}
+.login-box h2 {
+font-size: 30px;
+margin-bottom: 25px;
+font-weight: bold;
+}
+label {
+display: block;
+font-size: 20px;
+margin-bottom: 10px;
+text-align: right;
+}
+input {
+width: 100%;
+padding: 12px;
+margin-bottom: 20px;
+border-radius: 10px;
+border: 1px solid #ccc;
+font-size: 16px;
+}
+button {
+width: 100%;
+background: #007bff;
+color: white;
+padding: 14px;
+border: none;
+border-radius: 10px;
+font-size: 18px;
+cursor: pointer;
+}
+#error {
+color: red;
+margin-top: 15px;
+display: none;
+font-size: 16px;
+}
+</style>
+</head>
+<body>
+<div class="login-box">
+<h2>تسجيل الدخول</h2>
+
+
+<label>اسم المستخدم</label>
+<input type="text" id="username" placeholder="ادخل اسم المستخدم">
+
+
+<label>كلمة المرور</label>
+<input type="password" id="password" placeholder="ادخل كلمة المرور">
+
+
+<button onclick="login()">تسجيل الدخول</button>
+<p id="error">بيانات الدخول غير صحيحة</p>
+</div>
+
+
+<script>
+function login() {
+const user = document.getElementById('username').value;
+const pass = document.getElementById('password').value;
+
+
+if(user === "admin" && pass === "Admin@123"){
+window.location.href = "dashboard.html";
+} else {
+document.getElementById('error').style.display = "block";
+}
+}
+</script>
+</body>
+</html>

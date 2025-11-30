@@ -1,0 +1,70 @@
+<!-- صفحة التقارير: reports.html -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التقارير</title>
+<style>
+body{font-family:Tahoma, Arial, sans-serif;background:#f4f6fb;margin:0;padding:0}
+.container{max-width:1000px;margin:40px auto;background:#fff;padding:20px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.04)}
+h2{text-align:center;margin-top:0}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{border:1px solid #ddd;padding:10px;text-align:right}
+th{background:#0b2546;color:#fff}
+button{padding:8px 14px;border:none;border-radius:6px;cursor:pointer}
+.export-btn{background:#0b2546;color:#fff;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>التقارير المالية</h2>
+<button class="export-btn" onclick="exportCSV()">تصدير CSV</button>
+<button class="export-btn" onclick="exportPDF()">تصدير PDF</button>
+<table id="reportTable">
+<thead><tr><th>النوع</th><th>التاريخ</th><th>الوصف</th><th>المبلغ</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<script>
+function getPurchases(){ try{return JSON.parse(localStorage.getItem('purchases_v1')||'[]');}catch(e){return []} }
+function getSales(){ try{return JSON.parse(localStorage.getItem('sales_v1')||'[]');}catch(e){return []} }
+function getExpenses(){ try{return JSON.parse(localStorage.getItem('expenses_v1')||'[]');}catch(e){return []} }
+function getReturns(){ try{return JSON.parse(localStorage.getItem('returns_v1')||'[]');}catch(e){return []} }
+
+function renderReport(){
+  const tbody=document.querySelector('#reportTable tbody');
+  tbody.innerHTML='';
+  const purchases=getPurchases();
+  const sales=getSales();
+  const expenses=getExpenses();
+  const returns=getReturns();
+
+  purchases.forEach(p=>{tbody.innerHTML+=`<tr><td>مشتريات</td><td>${p.date}</td><td>من ${p.supplier}</td><td>- ${p.total}</td></tr>`;});
+  sales.forEach(s=>{tbody.innerHTML+=`<tr><td>مبيعات</td><td>${s.date}</td><td>فاتورة مبيعات</td><td>+ ${s.total}</td></tr>`;});
+  expenses.forEach(ex=>{tbody.innerHTML+=`<tr><td>مصروفات</td><td>${ex.date}</td><td>${ex.desc}</td><td>- ${ex.amount}</td></tr>`;});
+  returns.forEach(r=>{tbody.innerHTML+=`<tr><td>مردود</td><td>${r.date}</td><td>${r.desc}</td><td>- ${r.amount}</td></tr>`;});
+}
+renderReport();
+
+function exportCSV(){
+  const rows=[];
+  document.querySelectorAll('#reportTable tr').forEach(tr=>{
+    const cols=tr.querySelectorAll('th,td');
+    const line=Array.from(cols).map(c=>`"${c.textContent}"`).join(',');
+    rows.push(line);
+  });
+  const blob=new Blob([rows.join('\n')],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='report.csv';a.click();
+}
+function exportPDF(){
+  let content='';
+  document.querySelectorAll('#reportTable tr').forEach(tr=>{
+    const cols=tr.querySelectorAll('th,td');
+    content+=Array.from(cols).map(c=>c.textContent).join(' | ')+'\n';
+  });
+  const w=window.open('','_blank');w.document.write('<pre>'+content+'</pre>'); w.print();
+}
+</script>
+</body>
+</html>

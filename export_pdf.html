@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تصدير PDF</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: "Tajawal", sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+        }
+
+        .container {
+            text-align: center;
+            background: #fff;
+            padding: 40px 60px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 30px;
+            color: #0b5cff;
+        }
+
+        button {
+            font-size: 22px;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            background-color: #007bff;
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>تصدير PDF لكل البيانات</h1>
+        <button onclick="exportPDF()">تصدير PDF</button>
+    </div>
+
+    <script>
+        function getList(key){
+            try { return JSON.parse(localStorage.getItem(key)||'[]'); }
+            catch(e){ return []; }
+        }
+
+        function exportPDF(){
+            const suppliers = getList('suppliers_v1');
+            const products = getList('products_v1');
+            const sales = getList('sales_v1');
+
+            let content = "<h2>الموردون</h2><table border='1' cellpadding='5'><tr><th>ID</th><th>الاسم</th></tr>";
+            suppliers.forEach(s => { content += `<tr><td>${s.id||""}</td><td>${s.name||""}</td></tr>`; });
+            content += "</table><br>";
+
+            content += "<h2>المنتجات</h2><table border='1' cellpadding='5'><tr><th>ID</th><th>الاسم</th><th>السعر</th><th>الكمية</th></tr>";
+            products.forEach(p => { content += `<tr><td>${p.id||""}</td><td>${p.name||""}</td><td>${p.price||""}</td><td>${p.stock||""}</td></tr>`; });
+            content += "</table><br>";
+
+            content += "<h2>الفواتير</h2><table border='1' cellpadding='5'><tr><th>ID</th><th>المجموع</th><th>التاريخ</th></tr>";
+            sales.forEach(f => { content += `<tr><td>${f.id||""}</td><td>${f.total||""}</td><td>${f.date||""}</td></tr>`; });
+            content += "</table>";
+
+            const myWindow = window.open('', '', 'width=900,height=700');
+            myWindow.document.write(`<html><head><title>تصدير PDF</title></head><body>${content}</body></html>`);
+            myWindow.document.close();
+            myWindow.print();
+        }
+    </script>
+</body>
+</html>

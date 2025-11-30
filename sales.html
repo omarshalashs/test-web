@@ -1,0 +1,128 @@
+<!-- صفحة المبيعات: sales.html -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المبيعات (POS)</title>
+<style>
+body{font-family:Tahoma, Arial, sans-serif; background:#f4f6fb; margin:0; padding:0}
+.container{max-width:950px;margin:40px auto;background:#fff;padding:20px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.04)}
+h2{text-align:center;margin-top:0}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{border:1px solid #ddd;padding:10px;text-align:right}
+th{background:#0b2546;color:#fff}
+button{padding:8px 14px;border:none;border-radius:6px;cursor:pointer}
+.add-btn{background:#007bff;color:#fff;margin-bottom:12px}
+.delete-btn{background:#e74c3c;color:#fff}
+.export-btn{background:#0b2546;color:#fff;margin-top:12px}
+input, select{padding:6px;border-radius:6px;border:1px solid #ccc;margin-bottom:10px;width:100%}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>نظام المبيعات (POS)</h2>
+<label>اختر المنتج:</label>
+<select id="productSelect"></select>
+<label>الكمية:</label>
+<input type="number" id="quantity" value="1">
+<button class="add-btn" onclick="addSale()">إضافة للفاتورة</button>
+<table id="salesTable">
+<thead><tr><th>اسم المنتج</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th>حذف</th></tr></thead>
+<tbody></tbody>
+</table>
+<p><strong>المجموع الكلي: <span id="totalAmount">0</span> ج.م</strong></p>
+<button class="export-btn" onclick="saveSale()">حفظ الفاتورة</button>
+<button class="export-btn" onclick="exportCSV()">تصدير CSV</button>
+<button class="export-btn" onclick="exportPDF()">تصدير PDF</button>
+<button class="export-btn" onclick="sendWhatsApp()">إرسال على واتساب</button>
+</div>
+<script>
+// جلب المنتجات من المخزن
+function getProducts(){
+  try{return JSON.parse(localStorage.getItem('products_v1')||'[]');}catch(e){return []}
+}
+function saveProducts(list){localStorage.setItem('products_v1',JSON.stringify(list));}
+function getSales(){
+  try{return JSON.parse(localStorage.getItem('sales_v1')||'[]');}catch(e){return []}
+}
+function saveSales(list){localStorage.setItem('sales_v1',JSON.stringify(list));}
+
+// تهيئة قائمة المنتجات
+function initProducts(){
+  const select=document.getElementById('productSelect');
+  select.innerHTML='';
+  getProducts().forEach((p,i)=>{
+    const opt=document.createElement('option');
+    opt.value=p.name; opt.textContent=`${p.name} (المخزون: ${p.stock||0})`; select.appendChild(opt);
+  });
+}
+initProducts();
+
+let currentSale=[];
+function renderSaleTable(){
+  const tbody=document.querySelector('#salesTable tbody');
+  tbody.innerHTML='';
+  let total=0;
+  currentSale.forEach((s,i)=>{
+    const itemTotal=s.quantity*s.price; total+=itemTotal;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${s.name}</td><td>${s.quantity}</td><td>${s.price}</td><td>${itemTotal}</td><td><button class='delete-btn' onclick='deleteItem(${i})'>حذف</button></td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('totalAmount').textContent=total.toFixed(2);
+}
+function addSale(){
+  const name=document.getElementById('productSelect').value;
+  const qty=parseFloat(document.getElementById('quantity').value);
+  const products=getProducts();
+  const product=products.find(p=>p.name===name);
+  if(!product){alert('المنتج غير موجود'); return;}
+  if(qty>product.stock){alert('الكمية أكبر من المخزون'); return;}
+  currentSale.push({name,quantity:qty,price:product.price});
+  renderSaleTable();
+  document.getElementById('quantity').value=1;
+}
+function deleteItem(index){
+  currentSale.splice(index,1);
+  renderSaleTable();
+}
+function saveSale(){
+  if(currentSale.length===0){alert('لا توجد منتجات لحفظ الفاتورة'); return;}
+  const date=new Date().toISOString();
+  const sale={date,items:currentSale,total:parseFloat(document.getElementById('totalAmount').textContent)};
+  const allSales=getSales(); allSales.push(sale); saveSales(allSales);
+
+  // تحديث المخزون
+  const products=getProducts();
+  currentSale.forEach(s=>{
+    const prod=products.find(p=>p.name===s.name);
+    if(prod) prod.stock=(prod.stock||0)-s.quantity;
+  });
+  saveProducts(products);
+  alert('تم حفظ الفاتورة وتحديث المخزن');
+  currentSale=[]; renderSaleTable(); initProducts();
+}
+function exportCSV(){
+  if(currentSale.length===0){alert('لا توجد بيانات للتصدير'); return;}
+  const keys=['name','quantity','price','total'];
+  const rows=[keys.join(',')].concat(currentSale.map(s=>`${s.name},${s.quantity},${s.price},${s.quantity*s.price}`)).join('\n');
+  const blob=new Blob([rows],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='sales.csv'; a.click(); URL.revokeObjectURL(url);
+}
+function exportPDF(){
+  if(currentSale.length===0){alert('لا توجد بيانات للطباعة'); return;}
+  let content='اسم المنتج | الكمية | السعر | الإجمالي\n';
+  currentSale.forEach(s=>{content+=`${s.name} | ${s.quantity} | ${s.price} | ${s.quantity*s.price}\n`;});
+  const w=window.open('','_blank'); w.document.write('<pre>'+content+'</pre>'); w.print();
+}
+function sendWhatsApp(){
+  if(currentSale.length===0){alert('لا توجد بيانات للإرسال'); return;}
+  let text='فاتورة مبيعات:%0A';
+  currentSale.forEach(s=>{text+=`${s.name} - ${s.quantity} - ${s.price} ج.م\n`;});
+  window.open('https://wa.me/?text='+text,'_blank');
+}
+</script>
+</body>
+</html>

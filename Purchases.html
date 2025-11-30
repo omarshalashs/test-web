@@ -1,0 +1,142 @@
+<!-- صفحة المشتريات: purchases.html -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المشتريات</title>
+<style>
+body{font-family:Tahoma, Arial, sans-serif; background:#f4f6fb; margin:0; padding:0}
+.container{max-width:950px;margin:40px auto;background:#fff;padding:20px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.04)}
+h2{margin-top:0;text-align:center}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{border:1px solid #ddd;padding:10px;text-align:right}
+th{background:#0b2546;color:#fff}
+button{padding:8px 14px;border:none;border-radius:6px;cursor:pointer}
+.add-btn{background:#007bff;color:#fff;margin-bottom:12px}
+.delete-btn{background:#e74c3c;color:#fff}
+.export-btn{background:#0b2546;color:#fff;margin-top:12px}
+input, select{padding:6px;border-radius:6px;border:1px solid #ccc;margin-bottom:10px;width:100%}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>المشتريات</h2>
+<label>اختر المورد:</label>
+<select id="supplierSelect"></select>
+<label>اسم المنتج:</label>
+<input type="text" id="productName" placeholder="ادخل اسم المنتج">
+<label>الكمية:</label>
+<input type="number" id="quantity" value="1">
+<label>السعر:</label>
+<input type="number" id="price" value="0">
+<button class="add-btn" onclick="addPurchase()">إضافة للفاتورة</button>
+<table id="purchaseTable">
+<thead><tr><th>اسم المنتج</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th>حذف</th></tr></thead>
+<tbody></tbody>
+</table>
+<p><strong>المجموع الكلي: <span id="totalAmount">0</span> ج.م</strong></p>
+<button class="export-btn" onclick="savePurchase()">حفظ الفاتورة</button>
+<button class="export-btn" onclick="exportCSV()">تصدير CSV</button>
+<button class="export-btn" onclick="exportPDF()">تصدير PDF</button>
+<button class="export-btn" onclick="sendWhatsApp()">إرسال على واتساب</button>
+</div>
+<script>
+// جلب الموردين
+function getSuppliers(){
+  try{return JSON.parse(localStorage.getItem('suppliers_v1')||'[]');}catch(e){return []}
+}
+// جلب المنتجات (المخزن)
+function getProducts(){
+  try{return JSON.parse(localStorage.getItem('products_v1')||'[]');}catch(e){return []}
+}
+function saveProducts(list){localStorage.setItem('products_v1',JSON.stringify(list));}
+// جلب مشتريات
+function getPurchases(){
+  try{return JSON.parse(localStorage.getItem('purchases_v1')||'[]');}catch(e){return []}
+}
+function savePurchases(list){localStorage.setItem('purchases_v1',JSON.stringify(list));}
+
+// تهيئة اختيار المورد
+function initSuppliers(){
+  const select=document.getElementById('supplierSelect');
+  select.innerHTML='';
+  getSuppliers().forEach((s,i)=>{
+    const opt=document.createElement('option');
+    opt.value=s.name; opt.textContent=s.name;
+    select.appendChild(opt);
+  });
+}
+initSuppliers();
+
+let currentPurchase=[];
+function renderPurchaseTable(){
+  const tbody=document.querySelector('#purchaseTable tbody');
+  tbody.innerHTML='';
+  let total=0;
+  currentPurchase.forEach((p,i)=>{
+    const tr=document.createElement('tr');
+    const itemTotal = p.quantity*p.price;
+    total+=itemTotal;
+    tr.innerHTML=`<td>${p.name}</td><td>${p.quantity}</td><td>${p.price}</td><td>${itemTotal}</td><td><button class='delete-btn' onclick='deleteItem(${i})'>حذف</button></td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('totalAmount').textContent=total.toFixed(2);
+}
+function addPurchase(){
+  const name=document.getElementById('productName').value;
+  const qty=parseFloat(document.getElementById('quantity').value);
+  const price=parseFloat(document.getElementById('price').value);
+  if(!name||qty<=0||price<0){alert('ادخل بيانات صحيحة'); return;}
+  currentPurchase.push({name,quantity:qty,price});
+  renderPurchaseTable();
+  document.getElementById('productName').value='';
+  document.getElementById('quantity').value=1;
+  document.getElementById('price').value=0;
+}
+function deleteItem(index){
+  currentPurchase.splice(index,1);
+  renderPurchaseTable();
+}
+function savePurchase(){
+  if(currentPurchase.length===0){alert('لا توجد منتجات لحفظ الفاتورة'); return;}
+  const supplier=document.getElementById('supplierSelect').value;
+  const date=new Date().toISOString();
+  const purchase={supplier,date,items:currentPurchase,total:parseFloat(document.getElementById('totalAmount').textContent)};
+  const allPurchases=getPurchases(); allPurchases.push(purchase); savePurchases(allPurchases);
+
+  // تحديث المخزن
+  const products=getProducts();
+  currentPurchase.forEach(p=>{
+    const existing=products.find(pr=>pr.name===p.name);
+    if(existing){existing.stock=(existing.stock||0)+p.quantity; existing.price=p.price;} 
+    else{products.push({id:'p_'+Date.now(),name:p.name,stock:p.quantity,price:p.price});}
+  });
+  saveProducts(products);
+
+  alert('تم حفظ الفاتورة وتحديث المخزن');
+  currentPurchase=[]; renderPurchaseTable();
+}
+function exportCSV(){
+  if(currentPurchase.length===0){alert('لا توجد بيانات للتصدير'); return;}
+  const keys=['name','quantity','price','total'];
+  const rows=[keys.join(',')].concat(currentPurchase.map(p=>`${p.name},${p.quantity},${p.price},${p.quantity*p.price}`)).join('\n');
+  const blob=new Blob([rows],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='purchase.csv'; a.click(); URL.revokeObjectURL(url);
+}
+function exportPDF(){
+  if(currentPurchase.length===0){alert('لا توجد بيانات للطباعة'); return;}
+  let content='اسم المنتج | الكمية | السعر | الإجمالي\n';
+  currentPurchase.forEach(p=>{content+=`${p.name} | ${p.quantity} | ${p.price} | ${p.quantity*p.price}\n`;});
+  const w=window.open('','_blank'); w.document.write('<pre>'+content+'</pre>'); w.print();
+}
+function sendWhatsApp(){
+  if(currentPurchase.length===0){alert('لا توجد بيانات للإرسال'); return;}
+  let text='فاتورة مشتريات:%0A';
+  currentPurchase.forEach(p=>{text+=`${p.name} - ${p.quantity} - ${p.price} ج.م\n`;});
+  window.open('https://wa.me/?text='+text,'_blank');
+}
+</script>
+</body>
+</html>

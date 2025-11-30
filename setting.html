@@ -1,0 +1,56 @@
+<!-- صفحة الإعدادات المستقلة: settings.html -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إعدادات النظام</title>
+<style>
+body{font-family:Tahoma, Arial, sans-serif;background:#f4f6fb;margin:0;padding:0}
+.container{max-width:700px;margin:40px auto;background:#fff;padding:20px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.04)}
+h2{text-align:center;margin-top:0}
+label{display:block;margin-top:10px}
+input{padding:8px;width:100%;border-radius:6px;border:1px solid #ccc;margin-bottom:10px}
+button{padding:8px 14px;border:none;border-radius:6px;cursor:pointer;background:#0b2546;color:#fff;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>إعدادات النظام</h2>
+<label>اسم المتجر:</label>
+<input type="text" id="storeName" placeholder="ادخل اسم المتجر">
+<label>رمز العملة:</label>
+<input type="text" id="currencySymbol" placeholder="ادخل رمز العملة">
+<label>تنبيه انتهاء صلاحية المخزون (بالأيام):</label>
+<input type="number" id="expiryAlertDays" placeholder="مثلاً 30 يوم">
+<label>إرسال فواتير عبر واتساب:</label>
+<select id="enableWhatsApp">
+  <option value="yes">نعم</option>
+  <option value="no">لا</option>
+</select>
+<button onclick="saveSettings()">حفظ الإعدادات</button>
+</div>
+<script>
+function getSettings(){
+  try{return JSON.parse(localStorage.getItem('systemSettings_v1')||'{}');}catch(e){return {}} 
+}
+function saveSettings(){
+  const storeName=document.getElementById('storeName').value;
+  const currencySymbol=document.getElementById('currencySymbol').value;
+  const expiryAlertDays=parseInt(document.getElementById('expiryAlertDays').value)||30;
+  const enableWhatsApp=document.getElementById('enableWhatsApp').value;
+  const settings={storeName,currencySymbol,expiryAlertDays,enableWhatsApp};
+  localStorage.setItem('systemSettings_v1',JSON.stringify(settings));
+  alert('تم حفظ الإعدادات');
+}
+function loadSettings(){
+  const settings=getSettings();
+  if(settings.storeName) document.getElementById('storeName').value=settings.storeName;
+  if(settings.currencySymbol) document.getElementById('currencySymbol').value=settings.currencySymbol;
+  if(settings.expiryAlertDays) document.getElementById('expiryAlertDays').value=settings.expiryAlertDays;
+  if(settings.enableWhatsApp) document.getElementById('enableWhatsApp').value=settings.enableWhatsApp;
+}
+loadSettings();
+</script>
+</body>
+</html>

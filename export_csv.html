@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تصدير CSV</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: "Tajawal", sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+        }
+
+        .container {
+            text-align: center;
+            background: #fff;
+            padding: 40px 60px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 30px;
+            color: #0b5cff;
+        }
+
+        button {
+            font-size: 22px;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            background-color: #007bff;
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>تصدير CSV لكل البيانات</h1>
+        <button onclick="exportCSV()">تصدير CSV</button>
+    </div>
+
+    <script>
+        function getList(key){
+            try { return JSON.parse(localStorage.getItem(key)||'[]'); }
+            catch(e){ return []; }
+        }
+
+        function exportCSV(){
+            const suppliers = getList('suppliers_v1');
+            const products = getList('products_v1');
+            const sales = getList('sales_v1');
+
+            let data = [
+                ["الموردون"],
+                ["ID","الاسم"]
+            ];
+            suppliers.forEach(s => data.push([s.id||"", s.name||""]));
+
+            data.push([]);
+            data.push(["المنتجات"]);
+            data.push(["ID","الاسم","السعر","الكمية"]);
+            products.forEach(p => data.push([p.id||"", p.name||"", p.price||"", p.stock||""]));
+
+            data.push([]);
+            data.push(["الفواتير"]);
+            data.push(["ID","المجموع","التاريخ"]);
+            sales.forEach(f => data.push([f.id||"", f.total||"", f.date||""]));
+
+            let csvContent = "data:text/csv;charset=utf-8," + data.map(e => e.join(",")).join("\n");
+            const encoded = encodeURI(csvContent);
+            const a = document.createElement("a");
+            a.href = encoded;
+            a.download = "project_export.csv";
+            a.click();
+        }
+    </script>
+</body>
+</html>

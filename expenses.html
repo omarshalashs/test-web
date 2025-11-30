@@ -1,0 +1,67 @@
+<!-- صفحة المصروفات: expenses.html -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المصروفات</title>
+<style>
+body{font-family:Tahoma, Arial, sans-serif;background:#f4f6fb;margin:0;padding:0}
+.container{max-width:800px;margin:40px auto;background:#fff;padding:20px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.04)}
+h2{text-align:center;margin-top:0}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{border:1px solid #ddd;padding:10px;text-align:right}
+th{background:#0b2546;color:#fff}
+button{padding:8px 14px;border:none;border-radius:6px;cursor:pointer}
+.add-btn{background:#007bff;color:#fff;margin-bottom:12px}
+.delete-btn{background:#e74c3c;color:#fff}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>المصروفات</h2>
+<label>الوصف:</label>
+<input type="text" id="desc" placeholder="ادخل وصف المصروف">
+<label>المبلغ:</label>
+<input type="number" id="amount" placeholder="ادخل المبلغ">
+<button class="add-btn" onclick="addExpense()">إضافة مصروف</button>
+<table id="expensesTable">
+<thead><tr><th>الوصف</th><th>المبلغ</th><th>تاريخ الإضافة</th><th>حذف</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<script>
+function getExpenses(){
+  try{return JSON.parse(localStorage.getItem('expenses_v1')||'[]');}catch(e){return []}
+}
+function saveExpenses(list){localStorage.setItem('expenses_v1',JSON.stringify(list));}
+
+let currentExpenses=getExpenses();
+function renderExpenses(){
+  const tbody=document.querySelector('#expensesTable tbody');
+  tbody.innerHTML='';
+  currentExpenses.forEach((e,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${e.desc}</td><td>${e.amount}</td><td>${e.date}</td><td><button class='delete-btn' onclick='deleteExpense(${i})'>حذف</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+renderExpenses();
+function addExpense(){
+  const desc=document.getElementById('desc').value;
+  const amount=parseFloat(document.getElementById('amount').value);
+  if(!desc||amount<=0){alert('ادخل بيانات صحيحة'); return;}
+  const date=new Date().toISOString();
+  currentExpenses.push({desc,amount,date});
+  saveExpenses(currentExpenses);
+  renderExpenses();
+  document.getElementById('desc').value=''; document.getElementById('amount').value='';
+}
+function deleteExpense(index){
+  currentExpenses.splice(index,1);
+  saveExpenses(currentExpenses);
+  renderExpenses();
+}
+</script>
+</body>
+</html>

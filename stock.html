@@ -1,0 +1,83 @@
+<!-- صفحة المخزن: stock.html -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المخزن</title>
+<style>
+body{font-family:Tahoma, Arial, sans-serif;background:#f4f6fb;margin:0;padding:0}
+.container{max-width:950px;margin:40px auto;background:#fff;padding:20px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.04)}
+h2{text-align:center;margin-top:0}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{border:1px solid #ddd;padding:10px;text-align:right}
+th{background:#0b2546;color:#fff}
+button{padding:8px 14px;border:none;border-radius:6px;cursor:pointer}
+.delete-btn{background:#e74c3c;color:#fff}
+.export-btn{background:#0b2546;color:#fff;margin-top:12px}
+input{padding:6px;border-radius:6px;border:1px solid #ccc;margin-bottom:10px;width:100%}
+.low-stock{background:#ffc107;color:#111;font-weight:bold}
+.expired{background:#e74c3c;color:#fff;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>المخزن</h2>
+<button class="export-btn" onclick="exportCSV()">تصدير CSV</button>
+<button class="export-btn" onclick="exportPDF()">تصدير PDF</button>
+<table id="stockTable">
+<thead><tr><th>اسم المنتج</th><th>الكمية</th><th>سعر الوحدة</th><th>تاريخ انتهاء الصلاحية</th><th>تنبيه</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<script>
+function getProducts(){
+  try{return JSON.parse(localStorage.getItem('products_v1')||'[]');}catch(e){return []}
+}
+function saveProducts(list){localStorage.setItem('products_v1',JSON.stringify(list));}
+function renderStock(){
+  const tbody=document.querySelector('#stockTable tbody');
+  tbody.innerHTML='';
+  const today=new Date();
+  getProducts().forEach(p=>{
+    const tr=document.createElement('tr');
+    let alertText='',alertClass='';
+    if(p.expiry){
+      const expiryDate=new Date(p.expiry);
+      const diffDays=Math.ceil((expiryDate-today)/(1000*60*60*24));
+      if(diffDays<=30){alertText='سينتهي قريباً'; alertClass='expired';}
+    }
+    if((p.stock||0)<=5){alertText+=' كمية منخفضة'; alertClass='low-stock';}
+    tr.innerHTML=`<td>${p.name}</td><td>${p.stock||0}</td><td>${p.price}</td><td>${p.expiry||'-'}</td><td class='${alertClass}'>${alertText}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+renderStock();
+function exportCSV(){
+  const products=getProducts();
+  if(products.length===0){alert('لا توجد بيانات للتصدير'); return;}
+  const keys=['name','stock','price','expiry'];
+  const rows=[keys.join(',')].concat(products.map(p=>`${p.name},${p.stock||0},${p.price},${p.expiry||'-'}`)).join('\n');
+  const blob=new Blob([rows],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='stock.csv';a.click();URL.revokeObjectURL(url);
+}
+function exportPDF(){
+  const products=getProducts();
+  if(products.length===0){alert('لا توجد بيانات للطباعة'); return;}
+  let content='اسم المنتج | الكمية | السعر | تاريخ انتهاء الصلاحية | تنبيه\n';
+  products.forEach(p=>{
+    let alertText='';
+    const today=new Date();
+    if(p.expiry){
+      const diffDays=Math.ceil((new Date(p.expiry)-today)/(1000*60*60*24));
+      if(diffDays<=30) alertText+='سينتهي قريباً';
+    }
+    if((p.stock||0)<=5) alertText+=' كمية منخفضة';
+    content+=`${p.name} | ${p.stock||0} | ${p.price} | ${p.expiry||'-'} | ${alertText}\n`;
+  });
+  const w=window.open('','_blank'); w.document.write('<pre>'+content+'</pre>'); w.print();
+}
+</script>
+</body>
+</html>
